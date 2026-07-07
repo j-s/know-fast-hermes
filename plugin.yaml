@@ -1,0 +1,20 @@
+name: know-fast
+version: "0.1.4"
+manifest_version: 1
+kind: standalone
+description: "⚡️ know.fast — links in, knowledge out. Turn any URL (article, YouTube, X post, podcast, paper, PDF) into a token-efficient knowledge packet and a durable knowledge page. Flat $0.01 per link."
+author: know.fast
+requires_env:
+  - name: KNOW_FAST_API_KEY
+    description: >-
+      Optional. know.fast API key (an rk_ researcher.now key also works via
+      RESEARCHER_API_KEY). Leave empty for the keyless x402 flow: the first
+      keyless POST returns a 402 payment challenge; the first paid call
+      returns a durable key in the X-Researcher-Agent-Key header.
+    url: "https://know.fast"
+    secret: true
+provides_tools:
+  - know
+  - know_status
+provides_web_providers:
+  - know-fast
