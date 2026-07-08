@@ -14,7 +14,7 @@ import urllib.request
 
 DEFAULT_BASE_URL = "https://know.fast"
 CLIENT_HEADER = "knowfast-hermes-git"
-PLUGIN_VERSION = "0.1.4"
+PLUGIN_VERSION = "0.1.5"
 KEY_HINT = (
     "Invalid or missing API key. know.fast is a flat $0.01 per link: a "
     "wallet-native agent can pay keylessly — any POST with no key returns a "

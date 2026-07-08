@@ -255,6 +255,14 @@ class KnowStatusTest(unittest.TestCase):
         self.assertEqual(payload["status"], "running")
         self.assertIn("know_status", payload["note"])
 
+    def test_running_note_forbids_scrape_fallback(self):
+        # Regression (Hermes 2026-07-08): the agent answered a running result
+        # by re-fetching the URL through web_extract, then gave up.
+        with mock.patch.object(client, "request", return_value=(200, {"status": "running"})):
+            payload = loads(tools.know_status({"run_id": "run-media-1"}))
+        self.assertIn("web_extract", payload["note"])
+        self.assertIn("web_search", payload["note"])
+
     def test_missing_run_id(self):
         payload = loads(tools.know_status({}))
         self.assertFalse(payload["success"])
@@ -306,6 +314,23 @@ class ProviderTest(unittest.TestCase):
         sleep.assert_not_called()
         self.assertEqual(results[0]["metadata"]["runId"], "run-media-1")
         self.assertEqual(results[0]["metadata"]["viewerUrl"], DEFERRED_PAYLOAD["viewerUrl"])
+
+    def test_extract_deferred_is_a_wait_state_not_a_dead_url(self):
+        # Regression (Hermes 2026-07-08): a deferred first-ever link returned
+        # empty content with no error — indistinguishable from a failed
+        # scrape, so the calling agent fell back to web_search instead of
+        # polling know_status.
+        p = KnowFastProvider()
+        with mock.patch.dict(os.environ, {"KNOW_FAST_API_KEY": "rk_test"}):
+            with (
+                mock.patch.object(client, "request", return_value=(200, dict(DEFERRED_PAYLOAD))),
+                mock.patch.object(tools.time, "sleep"),
+            ):
+                entry = p.extract(["https://youtu.be/x"])[0]
+        self.assertEqual(entry["content"], "")
+        self.assertIn("NOT a dead URL", entry["error"])
+        self.assertIn("know_status", entry["error"])
+        self.assertIn(DEFERRED_PAYLOAD["runId"], entry["error"])
 
     def test_extract_maps_packet_to_content(self):
         p = KnowFastProvider()

@@ -51,7 +51,10 @@ STAY_ON_IT_INSTRUCTION = (
     "processing' is not an answer. Keep calling know_status (free) until the "
     "knowledge arrives; do not end your turn while it runs. Gate readiness on "
     "knowledgeReady, not status (status stays running while the long-form "
-    "report finishes even after the packet is answerable)."
+    "report finishes even after the packet is answerable). NEVER fall back to "
+    "web_extract, web_search, or scraping for this URL while the run is in "
+    "progress — the knowledge is already being prepared and paid for; a "
+    "parallel fetch returns less and reads as a failure."
 )
 
 
@@ -155,7 +158,8 @@ def _running_result(url: str, run_id: str, viewer_url: str | None, job: dict | N
         "viewerUrl": viewer_url,
         "jobStatus": (job or {}).get("status"),
         "note": (
-            "Transcription in progress (media takes 2-8 minutes). "
+            "Knowledge is still being prepared for this first-ever link "
+            "(articles usually take a few minutes; media transcription 2-8). "
             f"{STAY_ON_IT_INSTRUCTION}"
         ),
     }
@@ -333,8 +337,9 @@ TOOLS = [
                 "wait_seconds": {
                     "type": "number",
                     "description": (
-                        "How long to wait for deferred media knowledge before "
-                        "returning status=running (default 240; 0 returns immediately)."
+                        "How long to wait for deferred knowledge (any first-ever "
+                        "link) before returning status=running (default 240; 0 "
+                        "returns immediately)."
                     ),
                     "default": DEFAULT_WAIT_SECONDS,
                 },
